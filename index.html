@@ -699,8 +699,8 @@ function bloqueSync(){var eq=equipo(),mios=entidades().filter(function(e){return
   return '<div class="box" id="boxsync"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">Sincronización</h3><span class="pill '+({ok:'ok',err:'bad',sync:'warn'}[es[0]]||'mut')+'">● '+esc(es[1])+'</span></div>'
    +'<p class="muted" style="margin-top:0">Con la sincronización activada, los datos se comparten entre todas las computadoras y celulares donde se use el programa. Sin Internet se sigue trabajando normalmente: los cambios se envían cuando vuelve la conexión.</p>'
    +'<div class="g2"><label class="fld"><span>Nombre de este equipo</span><input id="s_eq" value="'+esc(eq.nombre)+'" placeholder="Ej.: PC Oficina"></label><span></span>'
-   +'<label class="fld"><span>Dirección del proyecto Supabase (URL)</span><input id="s_url" value="'+esc(c.url||'')+'" placeholder="https://xxxx.supabase.co" inputmode="url"></label>'
-   +'<label class="fld"><span>Clave pública del proyecto <small>(anon / publishable)</small></span><input id="s_key" value="'+esc(c.key||'')+'" placeholder="eyJhbGciOi… o sb_publishable_…"></label></div>'
+   +'<label class="fld"><span>Dirección del proyecto Supabase (URL)</span><input id="s_url" value="'+esc(c.url||'')+'" placeholder="'+esc(SB_DEF.url||'https://xxxx.supabase.co')+'" inputmode="url"><small>Vacío = la del edificio, ya incorporada.</small></label>'
+   +'<label class="fld"><span>Clave pública del proyecto <small>(anon / publishable)</small></span><input id="s_key" value="'+esc(c.key||'')+'" placeholder="'+(SB_DEF.key?'Ya incorporada':'eyJhbGciOi… o sb_publishable_…')+'"><small>Vacío = la del edificio, ya incorporada.</small></label></div>'
    +'<div class="row" style="margin-bottom:6px"><button class="btn" data-act="saveSync">Guardar configuración</button></div>'
    +(sbConf()?(se?'<div class="note" style="margin-top:10px">Sesión iniciada como <b>'+esc(se.email||'')+'</b>. <button class="btn sm" data-act="logout">Cerrar sesión</button></div>'
         +'<div class="row"><button class="btn primary" data-act="syncNow"'+(SY.ocupado?' disabled':'')+'>Sincronizar ahora</button></div>'
@@ -716,7 +716,10 @@ function bloqueSync(){var eq=equipo(),mios=entidades().filter(function(e){return
 var SESKEY='control_alquileres_sesion',METAKEY='control_alquileres_syncmeta',PENDKEY='control_alquileres_pend',SY={ocupado:false,err:null,t:null};
 function lsGet(k,def){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?def:v}catch(e){return def}}
 function lsSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-function sbConf(){var c=S&&S.sync||{};return c.url&&c.key?{url:c.url.replace(/\/+$/,''),key:c.key}:null}
+/* proyecto Supabase del edificio (la clave pública está hecha para ir dentro del programa; los datos los protege el usuario y la contraseña) */
+var SB_DEF={url:'https://ferazdafybffjyqjccra.supabase.co',key:'sb_publishable_nePX2RjXw8bdzHkz7egAnQ_qPXp2-ON'};
+function limpiarUrl(u){return String(u||'').trim().replace(/\/(rest|auth)\/v1\/?.*$/i,'').replace(/\/+$/,'')}
+function sbConf(){var c=S&&S.sync||{},u=limpiarUrl(c.url)||SB_DEF.url,k=c.key||SB_DEF.key;return u&&k?{url:u,key:k}:null}
 function sesion(){return lsGet(SESKEY,null)}
 function estadoSync(){if(!sbConf())return ['off','No sincronizado'];if(!sesion())return ['login','Inicia sesión para sincronizar'];
   if(!navigator.onLine)return ['offline','Sin conexión'];if(SY.ocupado)return ['sync','Sincronizando…'];if(SY.err)return ['err','Error al sincronizar'];
@@ -834,7 +837,7 @@ document.addEventListener('click',function(e){var t=e.target.closest('button');i
   var a=ds.act;if(!a)return;
   if(a==='xdel'){if(UI.selRow!=null)xBorrar(UI.selRow);return}
   if(a==='xadd'){xAgregarFila(null);return}
-  if(a==='saveSync'){var eq=equipo(),n=$('#s_eq').value.trim(),u=$('#s_url').value.trim(),ky=$('#s_key').value.trim();if(u&&!/^(https:\/\/\S+|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?\S*)$/i.test(u)){toast('La dirección debe empezar con https://');return}
+  if(a==='saveSync'){var eq=equipo(),n=$('#s_eq').value.trim(),u=limpiarUrl($('#s_url').value),ky=$('#s_key').value.trim();if(u&&!/^(https:\/\/\S+|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?\S*)$/i.test(u)){toast('La dirección debe empezar con https://');return}
     if(/service_role|sb_secret_/i.test(ky)){toast('Esa es la clave secreta. Usa la clave pública (anon / publishable)');return}
     eq.nombre=n;try{localStorage.setItem(EQKEY,JSON.stringify(eq))}catch(x){}S.sync=S.sync||{};var cambio=S.sync.url!==u||S.sync.key!==ky;S.sync.url=u;S.sync.key=ky;
     if(cambio){lsSet(SESKEY,null);lsSet(METAKEY,null);lsSet(PENDKEY,null)}guardar();render();pintarChip();toast('Configuración guardada');return}
@@ -872,7 +875,7 @@ document.addEventListener('keydown',function(e){
   if((e.ctrlKey||e.metaKey)&&!e.altKey){var k=e.key.toLowerCase(),t=e.target,campo=t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable);
     if(!campo&&$('#modal').hidden&&(k==='z'||k==='y')){e.preventDefault();if(k==='y'||(k==='z'&&e.shiftKey))rehacer();else deshacer();return}}if(e.key==='Escape'&&!$('#modal').hidden)closeModal();
   if(e.key==='Enter'&&!$('#modal').hidden&&e.target.tagName==='INPUT'){var b=$$('#ma .btn.primary,#ma .btn.danger').pop();if(b){e.preventDefault();b.click()}}});
-var APP_VERSION='1.4';
+var APP_VERSION='1.4.1';
 cargar();render();$('#verapp').textContent='Versión '+APP_VERSION;setTimeout(function(){sincronizar(false)},1500);
 /* versión web: instalable y con aviso de actualización (no corre dentro del chat ni desde un archivo local) */
 (function(){if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol)||window.self!==window.top)return;var recarga=false;
