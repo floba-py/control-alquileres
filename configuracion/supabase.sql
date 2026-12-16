@@ -33,3 +33,7 @@ create policy "leer con sesion"      on public.elementos for select to authentic
 create policy "agregar con sesion"   on public.elementos for insert to authenticated with check (true);
 create policy "modificar con sesion" on public.elementos for update to authenticated using (true) with check (true);
 revoke all on public.elementos from anon;
+
+-- Permiso para los usuarios con sesión (en proyectos nuevos de Supabase hay que darlo aparte).
+grant usage on schema public to authenticated;
+grant select, insert, update on table public.elementos to authenticated;

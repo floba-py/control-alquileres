@@ -171,7 +171,7 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
   </nav>
 </div></header>
 <main class="wrap" id="view"></main>
-<footer class="pie"><b>Creado por Ivan Baez</b><br>San Lorenzo - Paraguay<br><span class="small" id="verapp"></span></footer>
+<footer class="pie"><b>Creado por Ivan Baez</b><br>San Lorenzo - Paraguay<br>Tel: +595972250873<br><span class="small" id="verapp"></span></footer>
 <div id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mt"><h3 id="mt"></h3><div id="mb"></div><div id="ma"></div></div></div>
 <div id="toast" hidden></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -875,7 +875,7 @@ document.addEventListener('keydown',function(e){
   if((e.ctrlKey||e.metaKey)&&!e.altKey){var k=e.key.toLowerCase(),t=e.target,campo=t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable);
     if(!campo&&$('#modal').hidden&&(k==='z'||k==='y')){e.preventDefault();if(k==='y'||(k==='z'&&e.shiftKey))rehacer();else deshacer();return}}if(e.key==='Escape'&&!$('#modal').hidden)closeModal();
   if(e.key==='Enter'&&!$('#modal').hidden&&e.target.tagName==='INPUT'){var b=$$('#ma .btn.primary,#ma .btn.danger').pop();if(b){e.preventDefault();b.click()}}});
-var APP_VERSION='1.4.1';
+var APP_VERSION='1.4.2';
 cargar();render();$('#verapp').textContent='Versión '+APP_VERSION;setTimeout(function(){sincronizar(false)},1500);
 /* versión web: instalable y con aviso de actualización (no corre dentro del chat ni desde un archivo local) */
 (function(){if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol)||window.self!==window.top)return;var recarga=false;

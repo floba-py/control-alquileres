@@ -1,6 +1,6 @@
 /* Control de Alquileres: guarda el programa en el equipo para que funcione sin Internet
    y avisa cuando se publica una versión nueva. */
-const VERSION = '1.4.1';
+const VERSION = '1.4.2';
 const CACHE = 'alquileres-' + VERSION;
 const ARCHIVOS = ['./', './index.html', './manifest.webmanifest', './icono-192.png', './icono-512.png', './icono-maskable.png', './apple-touch-icon.png'];
 
